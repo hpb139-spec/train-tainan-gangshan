@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b3a6e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="台南岡山火車">
+<title>台南⇄岡山 下一班車</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3a6e'/%3E%3Crect x='16' y='12' width='32' height='34' rx='8' fill='%23fff'/%3E%3Crect x='21' y='18' width='22' height='12' rx='3' fill='%230b3a6e'/%3E%3Ccircle cx='24' cy='38' r='3' fill='%23e8452c'/%3E%3Ccircle cx='40' cy='38' r='3' fill='%23e8452c'/%3E%3Cpath d='M20 50l-5 6M44 50l5 6' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#14202e;--mut:#6a7686;--blue:#0b3a6e;--ok:#14804a;--warn:#c25400;--bad:#c62828;--line:#dde3ea}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1520;--card:#16212f;--ink:#e8eef5;--mut:#93a1b2;--line:#263445;--ok:#4cc27f;--warn:#ffa24c;--bad:#ff6b6b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+header{background:var(--blue);color:#fff;padding:14px 16px 12px}
+h1{margin:0;font-size:20px}
+.now{font-size:14px;opacity:.85}
+.wrap{max-width:560px;margin:0 auto;padding:12px}
+.dir{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.dir button{min-height:52px;border:2px solid var(--blue);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.dir button.on{background:var(--blue);color:#fff}
+@media(prefers-color-scheme:dark){.dir button{border-color:#4b7fc0}.dir button.on{background:#2c5f9e}}
+.opts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px;color:var(--mut);margin-bottom:10px}
+.opts select,.opts input{font:inherit;font-size:16px}
+.opts label{display:flex;gap:6px;align-items:center}
+.hero{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
+.hero .lbl{font-size:14px;color:var(--mut)}
+.hero .big{font-size:52px;font-weight:800;line-height:1.1;letter-spacing:1px}
+.hero .sub{font-size:15px}
+.hero .leave{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff4e5;color:#8a3d00;font-weight:700}
+@media(prefers-color-scheme:dark){.hero .leave{background:#3a2a12;color:#ffc27a}}
+.list{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px #0002}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .t{font-size:22px;font-weight:800}
+.row .i{font-size:14px;color:var(--mut)}
+.row .i b{color:var(--ink);font-weight:700}
+.row .r{text-align:right;font-size:14px;white-space:nowrap}
+.row.miss{opacity:.45}
+.row.no{background:repeating-linear-gradient(135deg,transparent 0 8px,#8881 8px 16px)}
+.tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid}
+.tag.ok{color:var(--ok)}.tag.no{color:var(--bad)}
+.dl{font-weight:700}.dl.on{color:var(--ok)}.dl.late{color:var(--bad)}
+.sec{font-size:13px;color:var(--mut);padding:6px 14px;background:var(--bg)}
+.msg{padding:18px;text-align:center;color:var(--mut)}
+.foot{font-size:12px;color:var(--mut);margin:14px 2px;line-height:1.6}
+.refresh{float:right;background:#fff2;border:1px solid #fff6;color:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <button class="refresh" id="refresh">↻ 更新</button>
+  <h1>台南 ⇄ 岡山 下一班車</h1>
+  <div class="now" id="now">載入中…</div>
+</header>
+<div class="wrap">
+  <div class="dir">
+    <button id="d1" data-o="4220" data-d="4310">台南 → 岡山<br><small>上班</small></button>
+    <button id="d2" data-o="4310" data-d="4220">岡山 → 台南<br><small>下班</small></button>
+  </div>
+  <div class="opts">
+    <label>騎車到車站預留
+      <select id="buf"><option>10</option><option>15</option><option>20</option><option>25</option><option selected>30</option><option>40</option><option>45</option><option>60</option></select> 分鐘</label>
+    <label><input type="checkbox" id="showNo"> 也顯示悠遊卡不能搭的車</label>
+  </div>
+  <div class="hero" id="hero"><div class="msg">讀取時刻表中…</div></div>
+  <div class="list" id="list"></div>
+  <div class="foot">
+    ✅ 悠遊卡可搭：區間、區間快、莒光、復興、一般自強號（刷卡進站，有空位可坐）。<br>
+    ⛔ 悠遊卡不能搭：EMU3000 新自強、普悠瑪、太魯閣、觀光列車（誤搭要補票加收 50%）。<br>
+    資料來源：交通部 TDX 運輸資料流通服務（時刻表＋即時誤點）。誤點資訊約每分鐘更新，實際以車站公告為準。
+  </div>
+</div>
+<script>
+{
+const API='https://tdx.transportdata.tw/api/basic/v3/Rail/TRA/';
+const NAME={'4220':'台南','4310':'岡山'};
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let dir=null,live={},liveAt=null;
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// 悠遊卡（電子票證）不能搭：EMU3000、普悠瑪、太魯閣、觀光列車
+function cardOK(name){return !/3000|普悠瑪|太魯閣|觀光|鳴日|藍皮|郵輪/.test(name)}
+function shortType(name){return name.replace(/\(.*\)/,'').replace('(3000)','')+(/3000/.test(name)?' 3000':'')}
+
+async function getJSON(url){
+  const r=await fetch(url);
+  if(r.status===429)throw new Error('查詢太頻繁（TDX 免登入每天有次數上限），請稍後再試');
+  if(!r.ok)throw new Error('伺服器回應 '+r.status);
+  return r.json();
+}
+
+// 時刻表：同一天同方向只抓一次，存在手機/電腦裡
+async function timetable(o,d,date){
+  const key='tt_'+o+'_'+d+'_'+date;
+  let c=store.get(key);
+  if(c)return c;
+  const j=await getJSON(API+'DailyTrainTimetable/OD/'+o+'/to/'+d+'/'+date+'?$format=JSON');
+  c=(j.TrainTimetables||[]).filter(t=>!t.TrainInfo.SuspendedFlag).map(t=>{
+    const a=t.StopTimes.find(s=>s.StationID===o),b=t.StopTimes.find(s=>s.StationID===d);
+    return{no:t.TrainInfo.TrainNo,type:t.TrainInfo.TrainTypeName.Zh_tw,head:t.TrainInfo.TripHeadSign||('往'+t.TrainInfo.EndingStationName.Zh_tw),dep:a.DepartureTime,arr:b.ArrivalTime,date};
+  }).sort((x,y)=>x.dep.localeCompare(y.dep));
+  // 清掉舊日期的快取
+  try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k.startsWith('tt_')&&!k.endsWith(date)&&!k.endsWith(ymd(new Date(Date.now()+864e5))))localStorage.removeItem(k)}}catch(e){}
+  store.set(key,c);
+  return c;
+}
+
+async function loadLive(nos){
+  if(!nos.length)return;
+  const f=nos.map(n=>"TrainNo eq '"+n+"'").join(' or ');
+  try{
+    const j=await getJSON(API+'TrainLiveBoard?$filter='+encodeURIComponent(f)+'&$format=JSON');
+    live={};(j.TrainLiveBoards||[]).forEach(b=>live[b.TrainNo]={delay:b.DelayTime,at:b.StationName.Zh_tw,st:b.TrainStationStatus});
+    liveAt=new Date();
+  }catch(e){liveAt=null}
+}
+
+function toDate(date,t){const[h,m]=t.split(':').map(Number);const[y,mo,da]=date.split('-').map(Number);return new Date(y,mo-1,da,h,m)}
+
+async function render(){
+  const now=new Date(),buf=+$('buf').value,showNo=$('showNo').checked;
+  $('now').textContent='現在 '+hm(now)+'　'+NAME[dir.o]+' → '+NAME[dir.d];
+  $('hero').innerHTML='<div class="msg">讀取時刻表中…</div>';
+  let trains;
+  try{
+    const today=ymd(now);
+    trains=await timetable(dir.o,dir.d,today);
+    // 晚上剩沒幾班時，把明天的也接上
+    const left=trains.filter(t=>toDate(t.date,t.dep)>now);
+    if(left.length<6){const tm=ymd(new Date(now.getTime()+864e5));trains=trains.concat(await timetable(dir.o,dir.d,tm))}
+  }catch(e){
+    $('hero').innerHTML='<div class="msg">⚠️ 讀不到時刻表：'+esc(e.message)+'<br>請確認網路後按「↻ 更新」。</div>';$('list').innerHTML='';return;
+  }
+  const ready=new Date(now.getTime()+buf*6e4);
+  // 顯示：剛開走以後（給 buf 期間內的灰色列）到之後的車
+  let rows=trains.filter(t=>toDate(t.date,t.dep)>now&&(showNo||cardOK(t.type)));
+  const catchable=rows.filter(t=>{const dl=(live[t.no]&&live[t.no].delay)||0;return toDate(t.date,t.dep).getTime()+dl*6e4>=ready.getTime()});
+  const next=catchable.find(t=>cardOK(t.type));
+  const view=rows.filter(t=>!catchable.includes(t)).concat(catchable.slice(0,10));
+  await loadLive(view.slice(0,12).map(t=>t.no));
+
+  if(next){
+    const dep=toDate(next.date,next.dep),dl=(live[next.no]&&live[next.no].delay)||0;
+    const leaveBy=new Date(dep.getTime()+dl*6e4-buf*6e4);
+    const mins=Math.round((leaveBy-now)/6e4);
+    const tmr=next.date!==ymd(now)?'明天 ':'';
+    $('hero').innerHTML='<div class="lbl">悠遊卡可搭・來得及的下一班（已預留 '+buf+' 分鐘）</div>'+
+      '<div class="big">'+tmr+esc(next.dep)+'</div>'+
+      '<div class="sub">'+esc(shortType(next.type))+' '+esc(next.no)+' 次　'+esc(next.head)+'　抵達'+NAME[dir.d]+' '+esc(next.arr)+delayText(next.no,true)+'</div>'+
+      '<div class="leave">'+(mins<=0?'🏍️ 現在就出發！':'🏍️ 最晚 '+hm(leaveBy)+' 出發（還有 '+fmtMin(mins)+'）')+'</div>';
+  }else $('hero').innerHTML='<div class="msg">今明兩天查無悠遊卡可搭的班次</div>';
+
+  let html='',secShown=false;
+  const missN=view.length-catchable.slice(0,10).length;
+  if(missN)html+='<div class="sec">預留時間內，可能趕不上</div>';
+  view.forEach((t,i)=>{
+    const ok=cardOK(t.type),miss=i<missN;
+    if(!miss&&!secShown){html+='<div class="sec">來得及的班次</div>';secShown=true}
+    const dur=Math.round((toDate(t.date,t.arr)-toDate(t.date,t.dep))/6e4);
+    html+='<div class="row'+(miss?' miss':'')+(ok?'':' no')+'"><div class="t">'+esc(t.dep)+'</div>'+
+      '<div class="i"><b>'+esc(shortType(t.type))+' '+esc(t.no)+'</b> '+(ok?'<span class="tag ok">悠遊卡可</span>':'<span class="tag no">不可刷卡</span>')+
+      '<br>到 '+esc(t.arr)+'（'+(dur>0?dur:dur+1440)+' 分）'+(t.date!==ymd(now)?'・明天':'')+'</div>'+
+      '<div class="r">'+delayText(t.no)+'</div></div>';
+  });
+  $('list').innerHTML=html||'<div class="msg">沒有班次</div>';
+  $('now').textContent='現在 '+hm(now)+'　'+NAME[dir.o]+' → '+NAME[dir.d]+(liveAt?'　即時資料 '+hm(liveAt):'　（即時誤點暫時讀不到）');
+}
+function fmtMin(m){return m>=60?Math.floor(m/60)+' 小時 '+(m%60)+' 分':m+' 分'}
+function delayText(no,inline){
+  const l=live[no];
+  if(!l)return inline?'':'<span class="i">尚未發車</span>';
+  const s=l.delay>0?'<span class="dl late">晚 '+l.delay+' 分</span>':'<span class="dl on">準點</span>';
+  return inline?'　'+s:s+'<br><span class="i">在'+esc(l.at)+'</span>';
+}
+
+function setDir(btn,save){
+  dir={o:btn.dataset.o,d:btn.dataset.d};
+  $('d1').classList.toggle('on',btn.id==='d1');$('d2').classList.toggle('on',btn.id==='d2');
+  if(save)store.set('dirPick',{id:btn.id,at:Date.now()});
+  render();
+}
+$('d1').onclick=()=>setDir($('d1'),true);
+$('d2').onclick=()=>setDir($('d2'),true);
+$('refresh').onclick=()=>render();
+$('buf').onchange=()=>{store.set('buf',$('buf').value);render()};
+$('showNo').onchange=()=>{store.set('showNo',$('showNo').checked);render()};
+const b=store.get('buf');if(b)$('buf').value=b;
+$('showNo').checked=!!store.get('showNo');
+// 自動判斷方向：中午前＝上班（台南→岡山），中午後＝下班（岡山→台南）；1 小時內手動選過的以手動為準
+const pick=store.get('dirPick');
+const auto=new Date().getHours()<12?'d1':'d2';
+setDir($(pick&&Date.now()-pick.at<36e5?pick.id:auto),false);
+setInterval(()=>{if(!document.hidden)render()},120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+}
+</script>
+</body>
+</html>
